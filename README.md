@@ -116,3 +116,4 @@ Spring Boot 3, Spring Data JPA, MySQL, Spring Security, JWT, Jakarta Validation
 
 ### Frontend tech stack
 React 18, Axios, JWT bearer token storage
+"# farmfussion" 
