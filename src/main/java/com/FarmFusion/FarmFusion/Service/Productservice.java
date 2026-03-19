@@ -3,7 +3,6 @@ package com.FarmFusion.FarmFusion.Service;
 import com.FarmFusion.FarmFusion.entity.Products;
 import com.FarmFusion.FarmFusion.exception.ResourceNotFoundException;
 import com.FarmFusion.FarmFusion.repository.ProductRepository;
-import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,9 +21,12 @@ public class Productservice {
         return repo.save(p);
     }
 
-
     public List<Products> getAll() {
         return repo.findAll();
+    }
+
+    public org.springframework.data.domain.Page<Products> getAllPaged(int page, int size) {
+        return repo.findAll(org.springframework.data.domain.PageRequest.of(page, size));
     }
 
     public Products getById(Long id) {
@@ -45,11 +47,4 @@ public class Productservice {
         repo.delete(existing);
     }
 
-    public List<Products> getAllProducts() {
-        return repo.findAll();
-    }
-
-    public Products addProduct(@Valid Products product) {
-        return repo.save(product);
-    }
 }

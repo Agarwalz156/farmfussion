@@ -5,6 +5,7 @@ import com.FarmFusion.FarmFusion.Service.Productservice;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,50 +23,47 @@ public class ProductController {
 
     // Add Product (POST)
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
     public ResponseEntity<Products> addProduct(@Valid @RequestBody Products product) {
-        try {
-            Products savedProduct = service.addProduct(product);
-            return ResponseEntity.status(HttpStatus.CREATED).body(savedProduct);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        Products savedProduct = service.create(product);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedProduct);
     }
 
     // Get All Products (GET)
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
     public ResponseEntity<List<Products>> getAllProducts() {
-        return ResponseEntity.ok(service.getAllProducts());
+        return ResponseEntity.ok(service.getAll());
+    }
+
+    @GetMapping("/paged")
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    public ResponseEntity<?> getProductsPaged(@RequestParam(defaultValue = "0") int page,
+                                              @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(service.getAllPaged(page, size));
     }
 
     // Get Product by ID (GET)
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
     public ResponseEntity<Products> getProductById(@PathVariable Long id) {
-        try {
-            return ResponseEntity.ok(service.getById(id));
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
+        Products product = service.getById(id);
+        return ResponseEntity.ok(product);
     }
 
     // Update Product (PUT)
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
     public ResponseEntity<Products> updateProduct(@PathVariable Long id, @Valid @RequestBody Products updatedProduct) {
-        try {
-            Products product = service.update(id, updatedProduct);
-            return ResponseEntity.ok(product);
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
+        Products product = service.update(id, updatedProduct);
+        return ResponseEntity.ok(product);
     }
 
     // Delete Product (DELETE)
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
-        try {
-            service.delete(id);
-            return ResponseEntity.noContent().build();
-        } catch (Exception e){
-            return ResponseEntity.notFound().build();
-        }
+        service.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

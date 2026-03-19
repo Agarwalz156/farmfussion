@@ -1,70 +1,118 @@
-# Getting Started with Create React App
+# FarmFusion
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Full-stack farm product CRUD platform.
 
-## Available Scripts
+## Ì∫Ä Project Overview
 
-In the project directory, you can run:
+- Backend: Spring Boot 3 + Spring Data JPA + MySQL
+- Auth: Spring Security + JWT (role-based access control)
+- Validation: Jakarta Bean Validation (`@NotBlank`, `@NotNull`, `@Min`)
+- Error handling: Global exception handling with `@RestControllerAdvice`
+- Frontend: React (minimal starter implementation)
+- Deployment: Docker or cloud platform (e.g., Azure/Heroku)
 
-### `npm start`
+## Ì∑© Features implemented
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+1. User registration + login with JWT
+2. Role-based access: `ROLE_ADMIN`, `ROLE_USER` on endpoints
+3. CRUD for `Products`, `Users`, plus paginated product listing
+4. Data validation on request payloads
+5. Uniform error response on validation/failures
+6. Clean REST Paths:
+   - `POST /api/auth/register`
+   - `POST /api/auth/login`
+   - `GET /products`, `GET /products/{id}`, `GET /products/paged`
+   - `POST /products`, `PUT /products/{id}`, `DELETE /products/{id}`
+   - `GET /api/users`, `GET /api/users/{id}`, etc.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Ìª†Ô∏è Backend setup
 
-### `npm test`
+1. Configure `src/main/resources/application.properties`:
+   - `spring.datasource.url=jdbc:mysql://localhost:3306/farmfusion_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC`
+   - `spring.datasource.username=root`
+   - `spring.datasource.password=<yourpassword>`
+   - `app.jwt.secret=<strong-secret>`
+   - `app.jwt.expiration-ms=86400000`
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+2. Build and run
 
-### `npm run build`
+```bash
+mvn clean package
+mvn spring-boot:run
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+3. Default DB migration via Hibernate `ddl-auto=update`.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Ì∑™ Testing APIs (sample payloads)
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Register
 
-### `npm run eject`
+POST `/api/auth/register`
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```json
+{ "name": "Admin", "email": "admin@farmfusion.com", "password": "admin123", "role": "ADMIN" }
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### Login
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+POST `/api/auth/login`
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```json
+{ "email": "admin@farmfusion.com", "password": "admin123" }
+```
 
-## Learn More
+Response:
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+```json
+{ "token": "eyJhbGciOi...", "type": "Bearer" }
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Create product (ADMIN or USER)
 
-### Code Splitting
+`POST /products`
+Authorization: `Bearer <token>`
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+```json
+{ "name": "Organic Tomato", "description":"Fresh from farm", "price":2.5 }
+```
 
-### Analyzing the Bundle Size
+### Paginate products
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+`GET /products/paged?page=0&size=10`
 
-### Making a Progressive Web App
+## Ì≥Å Frontend (React)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+Basic React app scaffold done in `frontend/` with API proxy to backend.
 
-### Advanced Configuration
+- `frontend/package.json` includes dependencies for React.
+- `frontend/src/App.js` contains login and product CRUD wire-up.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## Ì≥å Security notes
 
-### Deployment
+- Passwords hashed using `BCryptPasswordEncoder`.
+- JWT parsed by custom filter `JwtAuthenticationFilter`.
+- Role prefix in security `ROLE_` enforced.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+## Ì≥ö Deployment
 
-### `npm run build` fails to minify
+- Build backend as JAR
+- Build frontend with `npm run build`, host static or behind reverse proxy.
+- Suggested: containerize with Docker, deploy in Kubernetes / cloud app service.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## Ì∂ºÔ∏è Screenshots
+
+Add your own screenshots in `docs/` or embed images and update this README.
+
+## Ì≤° Useful additions
+
+- Add Swagger OpenAPI docs
+- Add a file upload for product images
+- Add search by category and sorting
+
+---
+
+### Backend tech stack
+Spring Boot 3, Spring Data JPA, MySQL, Spring Security, JWT, Jakarta Validation
+
+### Frontend tech stack
+React 18, Axios, JWT bearer token storage

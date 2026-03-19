@@ -1,13 +1,4 @@
 {
-<<<<<<< HEAD
-  "dependencies": {
-    "recharts": "^3.2.1",
-    "proxy": "http://localhost:8080"
-
-  }
-}
-
-=======
   "name": "frontend",
   "version": "0.1.0",
   "private": true,
@@ -56,4 +47,3 @@
     "tailwindcss": "^3.4.17"
   }
 }
->>>>>>> ca42f6659280201850c9129f1271c77ae66acc5c
