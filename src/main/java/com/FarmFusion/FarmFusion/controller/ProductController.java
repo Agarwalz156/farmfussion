@@ -8,7 +8,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/products")
@@ -41,6 +43,18 @@ public class ProductController {
     public ResponseEntity<?> getProductsPaged(@RequestParam(defaultValue = "0") int page,
                                               @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(service.getAllPaged(page, size));
+    }
+
+    @GetMapping("/analytics")
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    public ResponseEntity<?> getProductAnalytics(@RequestParam(required = false) String cropName) {
+        double avgPrice = service.getAveragePrice(cropName);
+        String recommendation = service.getPriceRecommendation(cropName);
+        Map<String, Object> result = new HashMap<>();
+        result.put("cropName", cropName == null ? "all" : cropName);
+        result.put("averagePrice", avgPrice);
+        result.put("recommendation", recommendation);
+        return ResponseEntity.ok(result);
     }
 
     // Get Product by ID (GET)
